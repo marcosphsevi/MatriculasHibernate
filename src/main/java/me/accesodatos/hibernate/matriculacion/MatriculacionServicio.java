@@ -98,4 +98,43 @@ public class MatriculacionServicio {
         }
     }
 
+    public void listarMatriculas() {
+        try (EntityManagerFactory emf = Persistence.createEntityManagerFactory(this.nombrePU); EntityManager em = emf.createEntityManager()) {
+
+            List<Matricula> matriculas = em.createQuery("SELECT m FROM Matricula m JOIN FETCH m.alumno a JOIN FETCH m.moduloFP mo ORDER BY a.apellidos, a.nombre, mo.codModulo", Matricula.class).getResultList();
+
+            if (matriculas.isEmpty()) {
+                System.out.println("No hay alumnos matriculados.");
+                return;
+            }
+
+            System.out.println("\n=== Alumnos matriculados ===");
+
+            for (Matricula m : matriculas) {
+                Alumno al = m.getAlumno();
+                Modulo mod = m.getModuloFP();
+                System.out.printf("Id: %d, Alumno: %s, Correo: %s, Código: %s, Módulo: %s%n", m.getMatriculaId(), al.getNombre() + " " + al.getApellidos(), al.getCorreoElectronico(), mod.getCodModulo(), mod.getNombreModulo());
+            }
+            System.out.println("Total de matrículas: " + matriculas.size() + "\n");
+
+        } catch (Exception e) {
+            System.err.println("Error al listar las matrículas:");
+            e.printStackTrace();
+        }
+    }
+
+    
+    public long contarMatriculas() {
+        try (EntityManagerFactory emf = Persistence.createEntityManagerFactory(this.nombrePU); EntityManager em = emf.createEntityManager()) {
+
+            return em.createQuery("SELECT COUNT(m) FROM Matricula m", Long.class).getSingleResult();
+        }
+    }
+
+    public boolean moduloYaMatriculado(String codModulo) {
+        try (EntityManagerFactory emf = Persistence.createEntityManagerFactory(this.nombrePU); EntityManager em = emf.createEntityManager()) {
+
+            return em.createQuery("SELECT COUNT(m) FROM Matricula m WHERE m.moduloFP.codModulo = :cod", Long.class).setParameter("cod", codModulo).getSingleResult() > 0;
+        }
+    }
 }
